@@ -1,0 +1,1353 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!-- 手机端自适应：viewport 适配 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<!-- 适配微信/企业微信内置浏览器：禁用页面缓存与长按选中 -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>实时燃油价格查询 - 中国船舶燃料供应福建有限公司</title>
+<style>
+  /* ===== 全局基础样式 ===== */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent; /* 去除移动端点击高亮 */
+  }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: #e8eff7; /* 浅蓝主背景，护眼 */
+    color: #0a1f44;
+    -webkit-text-size-adjust: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-bottom: 70px; /* 给底部固定按钮留空间 */
+  }
+
+  /* ===== 左上角全局返回按钮 ===== */
+  .back-btn {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 999;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .back-btn.visible { display: flex; }
+  .back-btn:hover {
+    background: rgba(255, 255, 255, 0.38);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  }
+  .back-btn:active {
+    background: rgba(255, 255, 255, 0.55);
+    transform: scale(0.92);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  }
+  .back-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .back-btn svg { display: block; }
+
+  /* ===== 顶部 Logo + 标题区 ===== */
+  .header {
+    background: linear-gradient(135deg, #4a7bc8 0%, #6b9adc 100%);
+    padding: 18px 16px 22px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(74,123,200,0.25);
+    position: relative;
+  }
+  .logo-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .logo-icon {
+    position: relative;
+    width: 140px;
+    aspect-ratio: 1;
+    background: #ffd700;
+    color: #1a3461;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 24px;
+    flex-shrink: 0;
+    overflow: hidden;
+    margin: 0 auto 10px;
+    transition: width 0.2s ease;
+  }
+  /* logo 图片加载成功后：去掉占位样式（金色背景 + 圆形 + "中"字），纯显示图片 */
+  .logo-icon.has-logo {
+    background: transparent;
+    border-radius: 0;
+  }
+  .logo-icon.has-logo .logo-fallback {
+    display: none;
+  }
+  .logo-icon img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+  }
+  .logo-icon img.loaded { display: block; }
+  .logo-text {
+    display: none;
+  }
+  .main-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .sub-title {
+    font-size: 12px;
+    color: #d6e2f5;
+    margin-top: 4px;
+  }
+
+  /* ===== 主内容容器 ===== */
+  .container {
+    flex: 1;
+    padding: 16px;
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ===== 筛选区卡片 ===== */
+  .filter-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(74,123,200,0.12);
+  }
+  .filter-title {
+    font-size: 14px;
+    color: #1a3461;
+    font-weight: 600;
+    margin-bottom: 14px;
+    padding-left: 8px;
+    border-left: 3px solid #4a7bc8;
+  }
+  .filter-group {
+    margin-bottom: 14px;
+  }
+  .filter-group:last-child {
+    margin-bottom: 0;
+  }
+  .filter-label {
+    display: block;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .filter-select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #c5d2e8;
+    border-radius: 6px;
+    background: #f7f9fc;
+    font-size: 15px;
+    color: #1a3461;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%234a7bc8' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 8px;
+    padding-right: 36px;
+  }
+  .filter-select:focus {
+    outline: none;
+    border-color: #4a7bc8;
+    background-color: #fff;
+  }
+
+  /* ===== 结果展示区 ===== */
+  .result-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 16px;
+    box-shadow: 0 2px 8px rgba(74,123,200,0.12);
+  }
+  .result-placeholder {
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+    padding: 30px 0;
+  }
+  .result-placeholder .icon {
+    font-size: 40px;
+    margin-bottom: 8px;
+    display: block;
+    opacity: 0.4;
+  }
+  .result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px dashed #e3e8f0;
+  }
+  .result-row:last-child {
+    border-bottom: none;
+  }
+  .result-row .label {
+    font-size: 13px;
+    color: #666;
+    flex-shrink: 0;
+  }
+  .result-row .value {
+    font-size: 14px;
+    color: #1a3461;
+    font-weight: 600;
+    text-align: right;
+  }
+  /* 价格突出显示 */
+  .price-row {
+    background: linear-gradient(90deg, #fff7e6 0%, #fff 100%);
+    border-radius: 8px;
+    padding: 14px 12px;
+    margin-bottom: 6px;
+    border: 1px solid #ffe3a8;
+  }
+  .price-row .label {
+    color: #8a6d00;
+  }
+  .price-row .value {
+    color: #d9300e;
+    font-size: 22px;
+  }
+  .price-unit {
+    font-size: 12px;
+    color: #b8860b;
+    font-weight: 400;
+  }
+  .update-time {
+    text-align: right;
+    font-size: 11px;
+    color: #999;
+    margin-top: 8px;
+  }
+  /* ===== 数据来源标识（结果卡片底部） ===== */
+  .data-source {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed #c5d2e8;
+    text-align: center;
+    font-size: 11px;
+    color: #8a9bb5;
+  }
+  .data-source .ds-label {
+    color: #8a9bb5;
+  }
+  .data-source .ds-value {
+    color: #4a7bc8;
+    font-weight: 500;
+  }
+
+  /* ===== 底部固定按钮区 ===== */
+  .footer-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: #2c5fa8;
+    display: flex;
+    box-shadow: 0 -4px 16px rgba(44,95,168,0.18);
+    z-index: 100;
+  }
+  .footer-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .footer-btn:active {
+    background: rgba(255,255,255,0.15);
+  }
+  .footer-btn.primary {
+    background: linear-gradient(135deg, #ffd700 0%, #f0b400 100%);
+    color: #1a3461;
+    font-weight: 600;
+  }
+  .footer-btn.primary:active {
+    background: linear-gradient(135deg, #f0b400 0%, #d99c00 100%);
+  }
+  .footer-btn.secondary {
+    background: linear-gradient(135deg, #3a6cb8 0%, #2c5fa8 100%);
+  }
+  .footer-btn.secondary:active {
+    background: linear-gradient(135deg, #2c5fa8 0%, #1e4a8e 100%);
+  }
+  .footer-btn + .footer-btn {
+    border-left: 1px solid #1e4a8e;
+  }
+
+  /* ===== 客服咨询弹窗（点击「一键咨询客服」弹出） ===== */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 31, 68, 0.55);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 320px;
+    padding: 22px 20px 18px;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    animation: modalIn 0.2s ease-out;
+  }
+  @keyframes modalIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to   { transform: scale(1);     opacity: 1; }
+  }
+  .modal-title {
+    font-size: 17px;
+    color: #1a3461;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .modal-sub {
+    font-size: 12px;
+    color: #8a9bb5;
+    margin-bottom: 16px;
+  }
+  .qrcode-box {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 12px;
+    border: 1px solid #e3e8f0;
+    border-radius: 8px;
+    background: #f7f9fc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .qrcode-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .qrcode-tip {
+    font-size: 12px;
+    color: #4a7bc8;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .modal-btn {
+    display: block;
+    width: 100%;
+    height: 44px;
+    line-height: 44px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .modal-btn + .modal-btn { margin-top: 10px; }
+  .modal-btn:active { opacity: 0.85; }
+  .modal-btn.call {
+    background: linear-gradient(135deg, #ffd700 0%, #f0b400 100%);
+    color: #1a3461;
+    font-weight: 600;
+  }
+  .modal-btn.close {
+    background: #f0f5fc;
+    color: #4a7bc8;
+    border: 1px solid #c5d2e8;
+  }
+
+  /* ===== 用油需求表单视图（合并自 oil-demand-submit.html） ===== */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .form-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px 16px;
+    box-shadow: 0 2px 8px rgba(74,123,200,0.12);
+    margin-bottom: 16px;
+  }
+  .form-section-title {
+    font-size: 14px;
+    color: #1a3461;
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding-left: 8px;
+    border-left: 3px solid #4a7bc8;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group:last-of-type { margin-bottom: 0; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    color: #1a3461;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .required-mark { color: #d9300e; margin-left: 2px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    border: 1px solid #c5d2e8;
+    border-radius: 6px;
+    background: #f7f9fc;
+    font-size: 15px;
+    color: #1a3461;
+    font-family: inherit;
+    padding: 10px 12px;
+    transition: border-color 0.2s, background-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: #4a7bc8;
+    background-color: #fff;
+  }
+  .form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%234a7bc8' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 8px;
+    padding-right: 36px;
+  }
+  .form-textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+  .error-msg {
+    font-size: 12px;
+    color: #d9300e;
+    margin-top: 4px;
+    min-height: 16px;
+    line-height: 16px;
+    display: none;
+  }
+  .form-group.has-error .form-input,
+  .form-group.has-error .form-select,
+  .form-group.has-error .form-textarea {
+    border-color: #d9300e;
+    background-color: #fff5f5;
+  }
+  .form-group.has-error .error-msg { display: block; }
+  .submit-btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #ffd700 0%, #f0b400 100%);
+    color: #1a3461;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .submit-btn:active { opacity: 0.85; }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* 成功视图 */
+  .success-page {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+    text-align: center;
+    padding: 30px 24px;
+  }
+  .success-page.show { display: flex; }
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4a7bc8 0%, #6b9adc 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 300;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(74,123,200,0.3);
+  }
+  .success-title { font-size: 20px; color: #1a3461; font-weight: 600; margin-bottom: 8px; }
+  .success-desc {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    max-width: 280px;
+  }
+  .success-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 280px;
+  }
+  .success-btn {
+    display: block;
+    height: 48px;
+    line-height: 48px;
+    text-align: center;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: opacity 0.2s;
+    cursor: pointer;
+  }
+  .success-btn:active { opacity: 0.85; }
+  .success-btn.primary {
+    background: linear-gradient(135deg, #ffd700 0%, #f0b400 100%);
+    color: #1a3461;
+    font-weight: 600;
+    border: none;
+  }
+  .success-btn.secondary {
+    background: #fff;
+    color: #2c5fa8;
+    border: 1px solid #4a7bc8;
+  }
+
+  /* ===== 成功页联系方式卡片 ===== */
+  .contact-card {
+    width: 100%;
+    max-width: 320px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 16px;
+    box-shadow: 0 2px 8px rgba(74,123,200,0.12);
+    text-align: left;
+    margin-bottom: 18px;
+  }
+  .contact-card .contact-title {
+    font-size: 15px;
+    color: #1a3461;
+    font-weight: 600;
+    text-align: center;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed #c5d2e8;
+  }
+  .contact-card .port-block {
+    margin-bottom: 12px;
+  }
+  .contact-card .port-block:last-child { margin-bottom: 0; }
+  .contact-card .port-name {
+    font-size: 13px;
+    color: #2c5fa8;
+    font-weight: 600;
+    margin-bottom: 6px;
+    padding-left: 8px;
+    border-left: 3px solid #4a7bc8;
+  }
+  .contact-card .port-row {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.7;
+    padding-left: 4px;
+  }
+  .contact-card .port-row .biz-label {
+    color: #8a9bb5;
+    margin-right: 4px;
+  }
+  .contact-card .port-row .phone {
+    color: #d9300e;
+    font-weight: 500;
+  }
+
+  /* ===== 适配 iPhone X 以上机型底部安全区 ===== */
+  @supports (padding-bottom: env(safe-area-inset-bottom)) {
+    body {
+      padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    }
+    .footer-bar {
+      height: calc(60px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ 左上角全局返回按钮 ============ -->
+  <button type="button" id="globalBackBtn" class="back-btn" aria-label="返回上一级" onclick="handleGlobalBack()">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6"/>
+    </svg>
+  </button>
+
+  <!-- ============ 顶部 Logo + 主标题 ============ -->
+  <header class="header">
+    <div class="logo-box">
+      <!-- logo 位：放 logo.png 就显示图片，不放显示占位"中"字圆形 -->
+      <div class="logo-icon">
+        <span class="logo-fallback">中</span>
+        <img src="logo.png" alt="中国船舶燃料供应福建有限公司 logo"
+             onload="this.classList.add('loaded');this.parentNode.classList.add('has-logo');adjustLogoSize();">
+      </div>
+    </div>
+    <h1 class="main-title">实时燃油价格查询</h1>
+    <div class="sub-title">为广大船东提供当日燃油报价服务</div>
+  </header>
+
+  <!-- ============ 主内容区 ============ -->
+  <main class="container">
+
+    <!-- ===== 视图1：油价查询（默认显示） ===== -->
+    <section id="queryView" class="view active">
+
+    <!-- 筛选区 -->
+    <section class="filter-card">
+      <div class="filter-title">查询条件</div>
+
+      <!-- 港区选择 -->
+      <div class="filter-group">
+        <label class="filter-label" for="portSelect">港区</label>
+        <select id="portSelect" class="filter-select">
+          <option value="">请选择港区</option>
+          <option value="zhangzhou">漳州</option>
+          <option value="xiamen">厦门</option>
+          <option value="quanzhou">泉州</option>
+          <option value="putian">莆田</option>
+          <option value="fuzhou">福州</option>
+          <option value="ningde">宁德</option>
+        </select>
+      </div>
+
+      <!-- 油品类型选择 -->
+      <div class="filter-group">
+        <label class="filter-label" for="oilSelect">油品类型</label>
+        <select id="oilSelect" class="filter-select">
+          <option value="">请选择油品类型</option>
+          <option value="fuel_oil_180">燃料油180cst（低硫高热）</option>
+          <option value="fuel_oil_120">燃料油120cst（低硫高热）</option>
+          <option value="diesel_0">0#车用柴油（国六）</option>
+          <option value="inquiry">保税燃料油/润滑油/船用油漆/新能源</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 结果展示区 -->
+    <section class="result-card" id="resultCard">
+      <div class="filter-title">查询结果</div>
+      <div id="resultContent" class="result-placeholder">
+        <span class="icon">⚓</span>
+        请选择港区与油品类型后查看当日报价
+      </div>
+      <!-- 数据来源标识：可改成实际来源，如"中国船舶燃料供应福建有限公司报价系统" -->
+      <div class="data-source">
+        <span class="ds-label">数据来源：</span><span class="ds-value">中国船舶燃料供应福建有限公司</span>
+      </div>
+    </section>
+
+    </section><!-- /queryView -->
+
+    <!-- ===== 视图2：用油需求表单（默认隐藏） ===== -->
+    <section id="formView" class="view">
+      <form class="form-card" id="oilForm" novalidate autocomplete="on">
+
+        <div class="form-section-title">船舶信息</div>
+
+        <div class="form-group" data-field="shipName">
+          <label class="form-label" for="shipName">船舶名称<span class="required-mark">*</span></label>
+          <input type="text" id="shipName" name="shipName" class="form-input" placeholder="如：远洋98" autocomplete="off">
+          <div class="error-msg"></div>
+        </div>
+
+        <div class="form-group" data-field="shipTonnage">
+          <label class="form-label" for="shipTonnage">船舶吨位<span class="required-mark">*</span></label>
+          <input type="number" id="shipTonnage" name="shipTonnage" class="form-input" placeholder="如：5000（单位：吨）" min="0" step="1" inputmode="numeric" autocomplete="off">
+          <div class="error-msg"></div>
+        </div>
+
+        <div class="form-section-title">用油需求</div>
+
+        <div class="form-group" data-field="port">
+          <label class="form-label" for="port">需求港区<span class="required-mark">*</span></label>
+          <select id="port" name="port" class="form-select">
+            <option value="">请选择港区</option>
+            <option value="漳州">漳州</option>
+            <option value="厦门">厦门</option>
+            <option value="泉州">泉州</option>
+            <option value="莆田">莆田</option>
+            <option value="福州">福州</option>
+            <option value="宁德">宁德</option>
+          </select>
+          <div class="error-msg"></div>
+        </div>
+
+        <div class="form-group" data-field="oilType">
+          <label class="form-label" for="oilType">需求油品<span class="required-mark">*</span></label>
+          <select id="oilType" name="oilType" class="form-select">
+            <option value="">请选择油品</option>
+            <option value="燃料油180cst（低硫高热）">燃料油180cst（低硫高热）</option>
+            <option value="燃料油120cst（低硫高热）">燃料油120cst（低硫高热）</option>
+            <option value="0#车用柴油（国六）">0#车用柴油（国六）</option>
+            <option value="保税燃料油/润滑油/船用油漆/新能源">保税燃料油/润滑油/船用油漆/新能源</option>
+          </select>
+          <div class="error-msg"></div>
+        </div>
+
+        <div class="form-group" data-field="oilAmount">
+          <label class="form-label" for="oilAmount">预计用油量（吨）<span class="required-mark">*</span></label>
+          <input type="number" id="oilAmount" name="oilAmount" class="form-input" placeholder="如：100" min="0" step="0.1" inputmode="decimal" autocomplete="off">
+          <div class="error-msg"></div>
+        </div>
+
+        <div class="form-section-title">联系信息</div>
+
+        <div class="form-group" data-field="contactName">
+          <label class="form-label" for="contactName">联系人姓名<span class="required-mark">*</span></label>
+          <input type="text" id="contactName" name="contactName" class="form-input" placeholder="请输入姓名" autocomplete="name">
+          <div class="error-msg"></div>
+        </div>
+
+        <div class="form-group" data-field="contactPhone">
+          <label class="form-label" for="contactPhone">联系电话<span class="required-mark">*</span></label>
+          <input type="tel" id="contactPhone" name="contactPhone" class="form-input" placeholder="11位手机号码" maxlength="11" inputmode="numeric" autocomplete="tel">
+          <div class="error-msg"></div>
+        </div>
+
+        <div class="form-group" data-field="remark">
+          <label class="form-label" for="remark">备注（选填）</label>
+          <textarea id="remark" name="remark" class="form-textarea" placeholder="如：期望供油时间、特殊要求等" autocomplete="off"></textarea>
+          <div class="error-msg"></div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">提交需求</button>
+
+      </form>
+    </section><!-- /formView -->
+
+    <!-- ===== 视图3：提交成功（默认隐藏） ===== -->
+    <section id="successView" class="view">
+      <div class="success-page show">
+        <div class="success-icon">✓</div>
+        <div class="success-title">需求提交成功</div>
+        <div class="success-desc">我们将在收到需求的第一时间与您联系，请保持电话畅通。</div>
+
+        <!-- 联系方式展示（非跳转链接，纯文本展示各港区电话） -->
+        <div class="contact-card">
+          <div class="contact-title">联系方式</div>
+
+          <div class="port-block">
+            <div class="port-name">厦门港区</div>
+            <div class="port-row">地址：厦门市海沧区泰地海西A座2002单元</div>
+            <div class="port-row"><span class="biz-label">内贸油业务</span>联系电话：<span class="phone">0592-2390356</span></div>
+            <div class="port-row"><span class="biz-label">保税油、润滑油业务</span>联系电话：<span class="phone">0592-2390317</span></div>
+          </div>
+
+          <div class="port-block">
+            <div class="port-name">福州港区</div>
+            <div class="port-row">地址：福建省福州市马尾区镇冰路8号海运大厦15楼</div>
+            <div class="port-row">业务联系电话：<span class="phone">0591-83251559</span></div>
+          </div>
+
+          <div class="port-block">
+            <div class="port-name">泉州港区</div>
+            <div class="port-row">地址：泉州市鲤城区中山南路375号1幢303B室</div>
+            <div class="port-row">业务联系电话：<span class="phone">0595-22525523</span></div>
+          </div>
+        </div>
+
+        <div class="success-actions">
+          <button type="button" class="success-btn primary" onclick="switchView('queryView')">返回首页</button>
+        </div>
+      </div>
+    </section><!-- /successView -->
+
+  </main>
+
+  <!-- ============ 底部固定按钮 ============ -->
+  <nav class="footer-bar">
+    <!-- 提交用油需求：切换到表单视图（不再跨文件跳转） -->
+    <a href="javascript:void(0)" class="footer-btn primary" onclick="switchView('formView')">提交用油需求</a>
+    <!-- 一键咨询客服：弹出客服咨询对话框（二维码 + 电话） -->
+    <a href="javascript:void(0)" class="footer-btn secondary" onclick="showConsultModal()">一键咨询客服</a>
+  </nav>
+
+  <!-- ============ 客服咨询弹窗 ============ -->
+  <!--
+    二维码图片：请把客服个人微信二维码图片命名为 kefu-qrcode.png
+    放到本 HTML 同目录下；没放图也会显示占位提示，不影响拨电话
+  -->
+  <div class="modal-mask" id="consultModal" onclick="if(event.target===this) closeConsultModal()">
+    <div class="modal-card">
+      <div class="modal-title">联系客服</div>
+      <div class="modal-sub">中国船舶燃料供应福建有限公司 · 燃油业务咨询</div>
+
+      <!-- 客服微信二维码：放图片就显示，不放就显示占位提示 -->
+      <div class="qrcode-box">
+        <img src="kefu-qrcode.png" alt="客服微信二维码"
+             onerror="this.style.display='none';document.getElementById('qrcodePlaceholder').style.display='flex';">
+        <div id="qrcodePlaceholder" style="display:none;color:#8a9bb5;font-size:12px;line-height:1.6;padding:10px;text-align:center;">
+          客服微信二维码<br>待放置
+        </div>
+      </div>
+      <div class="qrcode-tip">长按二维码可识别添加客服微信</div>
+
+      <!-- 关闭按钮 -->
+      <button type="button" class="modal-btn close" onclick="closeConsultModal()">关闭</button>
+    </div>
+  </div>
+
+<!-- ===== 价格数据区：由 fetch-prices.ps1 通过 START/END 标记自动更新 ===== -->
+<!-- PRICE_DATA_START -->
+<script id="priceDataScript">window.priceData = {"zhangzhou":{"fuel_oil_180":{"price":5700,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"fuel_oil_120":{"price":5800,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"diesel_0":{"price":7900,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"}},"xiamen":{"fuel_oil_180":{"price":5700,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"fuel_oil_120":{"price":5800,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"diesel_0":{"price":7900,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"}},"quanzhou":{"fuel_oil_180":{"price":5750,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"fuel_oil_120":{"price":5850,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"diesel_0":{"price":7900,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"}},"putian":{"fuel_oil_180":{"price":5750,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"fuel_oil_120":{"price":5850,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"diesel_0":{"price":7900,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"}},"fuzhou":{"fuel_oil_180":{"price":5750,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"fuel_oil_120":{"price":5850,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"diesel_0":{"price":7900,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"}},"ningde":{"fuel_oil_180":{"price":5800,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"fuel_oil_120":{"price":5900,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"},"diesel_0":{"price":8000,"delivery":"现款送到价格，含13%增值税专用发票","updated_at":"2026-08-20"}}};</script>
+<!-- PRICE_DATA_END -->
+<script>
+/* ============================================================
+   价格数据说明（数据已内联在上方 PRICE_DATA_START..END 区块）
+   ---------------------------------------------------------
+   数据结构：window.priceData[港区key][油品key]
+   - 港区：zhangzhou(漳州) / xiamen(厦门) / quanzhou(泉州) / putian(莆田) / fuzhou(福州) / ningde(宁德)
+   - 油品：fuel_oil_180(燃料油180cst) / fuel_oil_120(燃料油120cst) / diesel_0(0#车用柴油)
+   - 一单一议项 inquiry(保税燃料油/润滑油/船用油漆/新能源) 不录入价格，选中提示联系客服
+   字段：
+   - price        当日单价（元/吨）
+   - delivery     备注
+   - updated_at   数据更新时间戳（脚本写入）
+   ============================================================ */
+
+/* ===== 当日日期（自动填充更新时间） ===== */
+function getTodayStr() {
+  var d = new Date();
+  var y = d.getFullYear();
+  var m = ('0' + (d.getMonth() + 1)).slice(-2);
+  var day = ('0' + d.getDate()).slice(-2);
+  return y + '-' + m + '-' + day;
+}
+
+/* ===== 端口与油品中文名映射 ===== */
+var portNameMap = {
+  zhangzhou: '漳州',
+  xiamen: '厦门',
+  quanzhou: '泉州',
+  putian: '莆田',
+  fuzhou: '福州',
+  ningde: '宁德'
+};
+var oilNameMap  = {
+  fuel_oil_180: '燃料油180cst（低硫高热）',
+  fuel_oil_120: '燃料油120cst（低硫高热）',
+  diesel_0: '0#车用柴油（国六）',
+  inquiry: '保税燃料油/润滑油/船用油漆/新能源'
+};
+
+/* ===== Logo 宽度对齐主标题「燃」到「格」之间，高度按图片原比例自适应 ===== */
+function adjustLogoSize() {
+  var logoImg = document.querySelector('.logo-icon img');
+  if (!logoImg) return;
+
+  // 1. 取图片原比例（naturalWidth/Height 在图片加载完成时可用）
+  var natW = logoImg.naturalWidth  || 1;
+  var natH = logoImg.naturalHeight || 1;
+  var ratio = natW / natH;
+
+  // 2. 测量标题文字「燃」到「格」之间的宽度
+  var titleEl = document.querySelector('.main-title');
+  var targetW = 0;
+  if (titleEl && titleEl.firstChild && titleEl.firstChild.nodeType === 3) {
+    var textNode = titleEl.firstChild;
+    var val = textNode.nodeValue;
+    var startIdx = val.indexOf('燃');
+    var endIdx   = val.indexOf('格') + 1;
+    if (startIdx >= 0 && endIdx > startIdx) {
+      var range = document.createRange();
+      range.setStart(textNode, startIdx);
+      range.setEnd(textNode, endIdx);
+      var rect = range.getBoundingClientRect();
+      targetW = rect.width;
+    }
+  }
+  if (!targetW) return; // 测不到就保持 CSS 默认 140px
+
+  // 3. 设定 logo 宽度 = 测量值，高度按图片原比例自动算
+  var logoEl = document.querySelector('.logo-icon');
+  logoEl.style.width = targetW + 'px';
+  logoEl.style.aspectRatio = String(ratio);
+  logoEl.style.height = 'auto';
+}
+window.addEventListener('resize', adjustLogoSize);
+window.addEventListener('DOMContentLoaded', function() {
+  var img = document.querySelector('.logo-icon img');
+  if (img && img.complete && img.naturalWidth > 0) {
+    adjustLogoSize();
+  }
+});
+
+/* ===== 监听下拉框变化，渲染结果 ===== */
+var portSelect = document.getElementById('portSelect');
+var oilSelect  = document.getElementById('oilSelect');
+var resultContent = document.getElementById('resultContent');
+
+function renderResult() {
+  var port = portSelect.value;
+  var oil  = oilSelect.value;
+
+  // 任一未选择，显示提示
+  if (!port || !oil) {
+    resultContent.className = 'result-placeholder';
+    resultContent.innerHTML = '<span class="icon">⚓</span>请选择港区与油品类型后查看当日报价';
+    return;
+  }
+
+  // 保税燃料油/润滑油/船用油漆/新能源 为一单一议业务，不提供在线报价
+  if (oil === 'inquiry') {
+    resultContent.className = 'result-placeholder';
+    resultContent.innerHTML = '<span class="icon">☎</span>该项目为一单一议业务，请联系客服获取详情';
+    return;
+  }
+
+  // 取数据（来自外置 data.js，挂在 window.priceData）
+  var data = window.priceData || {};
+  var info = data[port] && data[port][oil];
+  if (!info) {
+    resultContent.className = 'result-placeholder';
+    resultContent.innerHTML = '<span class="icon">⚠</span>暂无该油品报价，请联系客服';
+    return;
+  }
+
+  // 渲染结果卡片
+  resultContent.className = '';
+  // 价格单位：默认元/吨；如该油品（如船用润滑油按桶报价）数据里带 unit 字段则用 unit
+  var unitText = info.unit || '元/吨';
+  // 数据来源说明（仅当数据里带 source 字段时显示，如船用润滑油按桶报价的经销商参考价）
+  var sourceHtml = info.source
+      ? '<div class="result-row"><span class="label">数据来源</span><span class="value">' + info.source + '</span></div>'
+      : '';
+  // 产品名说明（如经销商店铺里具体的产品名）
+  var productHtml = info.product
+      ? '<div class="result-row"><span class="label">参考产品</span><span class="value">' + info.product + '</span></div>'
+      : '';
+  resultContent.innerHTML =
+    '<div class="price-row">' +
+      '<div class="result-row" style="border-bottom:none;padding:0;">' +
+        '<span class="label">' + oilNameMap[oil] + ' 当日单价</span>' +
+        '<span class="value">¥' + info.price.toLocaleString() +
+          ' <span class="price-unit">' + unitText + '</span></span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="result-row">' +
+      '<span class="label">港区</span>' +
+      '<span class="value">' + portNameMap[port] + '</span>' +
+    '</div>' +
+    productHtml +
+    '<div class="result-row">' +
+      '<span class="label">备注</span>' +
+      '<span class="value">' + info.delivery + '</span>' +
+    '</div>' +
+    sourceHtml +
+    '<div class="update-time">数据更新日期：' + (info.updated_at || getTodayStr()) + '</div>';
+}
+
+portSelect.addEventListener('change', renderResult);
+oilSelect.addEventListener('change', renderResult);
+
+/* ===== 底部按钮跳转处理 ===== */
+// 提交用油需求：用 JS 显式跳转，绕开相对路径解析与缓存问题；失败时给出明确报错
+function gotoDemandForm(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  try {
+    // 基于当前页面 URL 计算同目录下的目标 URL，避免相对路径在某些环境下解析异常
+    var here = window.location.href.replace(/[^/]*$/, '');
+    var target = here + 'oil-demand-submit.html';
+    window.location.href = target;
+    return false;
+  } catch (err) {
+    alert('跳转失败：' + err.message + '\n请直接打开 oil-demand-submit.html，或检查两个 HTML 是否在同一目录');
+    return false;
+  }
+}
+
+// 一键咨询客服：弹出客服咨询对话框（二维码 + 电话）
+function showConsultModal() {
+  var modal = document.getElementById('consultModal');
+  if (modal) modal.classList.add('show');
+  updateBackBtn();
+}
+function closeConsultModal() {
+  var modal = document.getElementById('consultModal');
+  if (modal) modal.classList.remove('show');
+  updateBackBtn();
+}
+
+/* ============================================================
+   ★★★ 用油需求表单逻辑（合并自 oil-demand-submit.html） ★★★
+   ---------------------------------------------------------
+   后台落地配置区 - 双通道并发推送
+   ---------------------------------------------------------
+   1) PUSHPLUS_TOKEN  PushPlus 个人微信推送（即时通知到管理员微信）
+      获取：访问 https://www.pushplus.plus/ → 微信扫码登录 → 复制 token
+      接入后，提交会以公众号消息形式推到你的个人微信
+      无需后端、无需企微、零部署，5分钟接入
+
+   2) DOC_WEBHOOK     腾讯文档中转 Webhook（结构化写入在线表格，可选）
+      - 方式A：用简道云/明道云等低代码平台的入站 Webhook
+      - 方式B：自建一个 Cloud Function / PHP 转发脚本
+      - 方式C：留空，仅靠 PushPlus 留档
+
+   - 两个都留空 = 模拟提交（仅前端校验+成功视图）
+   - 任一成功即视为提交成功；全部失败才提示错误
+   ============================================================ */
+var PUSHPLUS_TOKEN = '1245a99c3f2c4527920043c5fc4fdd7c';                   // ← ← ← PushPlus token（必填，否则提交后没人收到）
+var DOC_WEBHOOK    = '';                   // ← ← ← 腾讯文档中转 Webhook（可选）
+// 注：成功页联系方式已改为纯文本展示，电话号码写在 HTML 的 .contact-card 区块中
+
+/* 中国大陆手机号校验：1开头、第二位3-9、共11位 */
+var PHONE_REGEX = /^1[3-9]\d{9}$/;
+
+/* 视图切换：传 queryView / formView / successView */
+function switchView(viewId) {
+  var views = document.querySelectorAll('.view');
+  for (var i = 0; i < views.length; i++) {
+    if (views[i].id === viewId) views[i].classList.add('active');
+    else views[i].classList.remove('active');
+  }
+  // 切回首页时滚到顶部；切到表单/成功页也滚到顶部
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateBackBtn();
+}
+
+/* ===== 全局返回按钮：根据当前视图/弹窗状态决定显示与行为 ===== */
+function updateBackBtn() {
+  var btn = document.getElementById('globalBackBtn');
+  if (!btn) return;
+
+  // 客服弹窗打开时：显示，用于关闭弹窗
+  var modal = document.getElementById('consultModal');
+  if (modal && modal.classList.contains('show')) {
+    btn.classList.add('visible');
+    return;
+  }
+
+  // 当前激活视图：queryView 隐藏，formView/successView 显示
+  var activeView = document.querySelector('.view.active');
+  if (!activeView) {
+    btn.classList.remove('visible');
+    return;
+  }
+  if (activeView.id === 'queryView') {
+    btn.classList.remove('visible');
+  } else {
+    btn.classList.add('visible');
+  }
+}
+
+function handleGlobalBack() {
+  // 优先关闭客服弹窗
+  var modal = document.getElementById('consultModal');
+  if (modal && modal.classList.contains('show')) {
+    closeConsultModal();
+    return;
+  }
+  // 其他视图：返回查询首页
+  switchView('queryView');
+}
+
+/* 调试用：URL 带 ?view=success 直接显示成功页；?view=form 显示表单页 */
+(function autoSwitchViewByUrl() {
+  try {
+    var m = /(?:\?|&)view=([a-zA-Z]+)/.exec(window.location.search);
+    if (m) {
+      var target = m[1] + 'View';  // success -> successView, form -> formView, query -> queryView
+      var el = document.getElementById(target);
+      if (el) switchView(target);
+    }
+  } catch (e) {}
+})();
+
+/* 页面加载完，初始化返回按钮状态（默认 queryView 应隐藏） */
+window.addEventListener('DOMContentLoaded', updateBackBtn);
+
+/* ============ 表单校验 ============ */
+var oilForm = document.getElementById('oilForm');
+
+function setError(fieldName, msg) {
+  var group = oilForm.querySelector('[data-field="' + fieldName + '"]');
+  if (!group) return;
+  var errEl = group.querySelector('.error-msg');
+  if (msg) {
+    group.classList.add('has-error');
+    errEl.textContent = msg;
+  } else {
+    group.classList.remove('has-error');
+    errEl.textContent = '';
+  }
+}
+
+function clearAllErrors() {
+  var groups = oilForm.querySelectorAll('.form-group');
+  for (var i = 0; i < groups.length; i++) {
+    groups[i].classList.remove('has-error');
+    var e = groups[i].querySelector('.error-msg');
+    if (e) e.textContent = '';
+  }
+}
+
+function validateField(fieldName, value) {
+  value = (value || '').trim();
+  switch (fieldName) {
+    case 'shipName':
+      if (!value) return '请输入船舶名称';
+      break;
+    case 'shipTonnage':
+      if (!value) return '请输入船舶吨位';
+      if (Number(value) <= 0) return '吨位需大于 0';
+      break;
+    case 'port':
+      if (!value) return '请选择需求港区';
+      break;
+    case 'oilType':
+      if (!value) return '请选择需求油品';
+      break;
+    case 'oilAmount':
+      if (!value) return '请输入预计用油量';
+      if (Number(value) <= 0) return '用油量需大于 0';
+      break;
+    case 'contactName':
+      if (!value) return '请输入联系人姓名';
+      break;
+    case 'contactPhone':
+      if (!value) return '请输入联系电话';
+      if (!PHONE_REGEX.test(value)) return '请输入正确的 11 位手机号';
+      break;
+    case 'remark':
+      break;
+  }
+  return '';
+}
+
+function validateAll() {
+  var fields = ['shipName','shipTonnage','port','oilType','oilAmount','contactName','contactPhone','remark'];
+  var ok = true;
+  fields.forEach(function(name) {
+    var el = document.getElementById(name);
+    var err = validateField(name, el.value);
+    setError(name, err);
+    if (err) ok = false;
+  });
+  return ok;
+}
+
+/* 输入时实时清除该字段错误 */
+oilForm.addEventListener('input', function(e) {
+  var t = e.target;
+  if (t && t.id) setError(t.id, '');
+});
+oilForm.addEventListener('change', function(e) {
+  var t = e.target;
+  if (t && t.id) setError(t.id, '');
+});
+
+/* ============ 表单提交处理 ============ */
+var submitBtn = document.getElementById('submitBtn');
+
+oilForm.addEventListener('submit', function(e) {
+  e.preventDefault();
+  clearAllErrors();
+
+  // 1) 本地校验
+  if (!validateAll()) {
+    var firstErr = oilForm.querySelector('.form-group.has-error');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // 2) 组装提交数据
+  var payload = {
+    shipName:     document.getElementById('shipName').value.trim(),
+    shipTonnage:  Number(document.getElementById('shipTonnage').value),
+    port:         document.getElementById('port').value,
+    oilType:      document.getElementById('oilType').value,
+    oilAmount:    Number(document.getElementById('oilAmount').value),
+    contactName:  document.getElementById('contactName').value.trim(),
+    contactPhone: document.getElementById('contactPhone').value.trim(),
+    remark:       document.getElementById('remark').value.trim(),
+    submittedAt:  new Date().toISOString()
+  };
+
+  // 3) 提交流程
+  submitBtn.disabled = true;
+  submitBtn.textContent = '提交中...';
+
+  // 组装各后台的推送任务
+  var tasks = [];
+
+  // 任务1：推送到 PushPlus（管理员个人微信）
+  if (PUSHPLUS_TOKEN) {
+    tasks.push(pushToPushplus(payload));
+  }
+
+  // 任务2：推送到腾讯文档中转 URL（原始 JSON）
+  if (DOC_WEBHOOK) {
+    tasks.push(pushToDoc(payload));
+  }
+
+  if (tasks.length === 0) {
+    // ★ 模拟提交：两个后台都未配置时直接进入成功视图
+    setTimeout(function() {
+      console.log('[模拟提交] payload =', payload);
+      switchView('successView');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '提交需求';
+    }, 600);
+    return;
+  }
+
+  // 并发推送：任一成功即视为提交成功，全部失败才报错
+  Promise.allSettled(tasks).then(function(results) {
+    var okCount = 0;
+    var errs = [];
+    results.forEach(function(r) {
+      if (r.status === 'fulfilled') okCount++;
+      else if (r.status === 'rejected') errs.push(r.reason && r.reason.message || String(r.reason));
+    });
+
+    if (okCount === 0) {
+      // 全部失败：提示错误并恢复按钮
+      alert('提交失败：' + errs.join(' / ') + '\n请稍后重试或拨打咨询电话');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '提交需求';
+    } else {
+      // 至少一个成功：进入成功页
+      if (errs.length > 0) {
+        // 部分失败：在 console 留警告但不影响用户体验
+        console.warn('[部分后台推送失败]', errs);
+      }
+      switchView('successView');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '提交需求';
+    }
+  });
+});
+
+/* ============ 推送任务1：PushPlus 个人微信推送 ============ */
+function pushToPushplus(payload) {
+  // 把数据格式化为易读文本
+  var remarkLine = payload.remark ? ('备注：' + payload.remark + '\n') : '';
+  var content =
+    '📋 新的用油需求提交\n' +
+    '———————————\n' +
+    '船舶：' + payload.shipName + '（' + payload.shipTonnage + ' 吨）\n' +
+    '港区：' + payload.port + '\n' +
+    '油品：' + payload.oilType + '\n' +
+    '用量：' + payload.oilAmount + ' 吨\n' +
+    '联系人：' + payload.contactName + ' ' + payload.contactPhone + '\n' +
+    remarkLine +
+    '提交时间：' + formatTime(payload.submittedAt);
+
+  // PushPlus 接口：POST http://www.pushplus.plus/send
+  // 必填参数：token（你的 token）、title、content、template（txt=纯文本）
+  return fetch('https://www.pushplus.plus/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      token: PUSHPLUS_TOKEN,
+      title: '用油需求：' + payload.shipName + ' - ' + payload.port,
+      content: content,
+      template: 'txt'
+    })
+  })
+  .then(function(resp) {
+    if (!resp.ok) throw new Error('PushPlus HTTP ' + resp.status);
+    return resp.json().catch(function() { return {}; });
+  })
+  .then(function(json) {
+    // PushPlus 成功返回 { code: 200, msg: '请求成功' }
+    if (json && typeof json.code !== 'undefined' && json.code !== 200) {
+      throw new Error('PushPlus ' + (json.msg || 'code=' + json.code));
+    }
+  });
+}
+
+/* ============ 推送任务2：腾讯文档中转 ============ */
+function pushToDoc(payload) {
+  // 直接 POST 原始 JSON，由中转层负责字段映射与写入腾讯文档
+  return fetch(DOC_WEBHOOK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(function(resp) {
+    if (!resp.ok) throw new Error('文档中转 HTTP ' + resp.status);
+    // 中转层可返回任意 JSON，这里不强制格式
+    return resp.json().catch(function() { return {}; });
+  })
+  .then(function(json) {
+    // 约定中转层返回 { ok: true } 或 { errcode: 0 } 视为成功
+    if (json && typeof json.ok !== 'undefined' && json.ok !== true) {
+      throw new Error(json.message || '中转层返回失败');
+    }
+    if (json && typeof json.errcode !== 'undefined' && json.errcode !== 0) {
+      throw new Error(json.errmsg || '中转层 errcode=' + json.errcode);
+    }
+  });
+}
+
+/* ============ 工具：时间格式化 ============ */
+function formatTime(isoStr) {
+  var d = new Date(isoStr);
+  var pad = function(n) { return ('0' + n).slice(-2); };
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) +
+         ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+</script>
+</body>
+</html>
